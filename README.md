@@ -23,7 +23,7 @@ The [Python ANN workflow](src/emg_foundation/ann_workflow.py) is a **later, impr
 
 ## Run a synthetic example
 
-Use Python 3.13 from the repository root. The four direct dependencies are pinned in [requirements.txt](requirements.txt). On Windows PowerShell run
+Use Python 3.13 from the repository root. The five direct dependencies are pinned in [requirements.txt](requirements.txt). On Windows PowerShell run
 
 ```powershell
 python -m venv .venv

@@ -1,6 +1,25 @@
 # EMG feature extraction and ANN classification
 
-Ananda Krishnan S. R. developed the original electromyography (EMG) features and dense neural network during research on tremor classification. This repository adapts surviving notebook cells for Python and includes independent numerical checks. No research data or trained weights are included.
+Ananda Krishnan S. R. developed the original electromyography (EMG) features and dense neural network during research on tremor classification. The main notebook reconstructs the paper workflow from surviving code and explicit methods. Two separate notebooks present the surviving ANN approaches in direct, step-by-step form. The separate Python workflow contains later corrections and independent numerical checks. No research data or trained weights are included.
+
+## Complete step-by-step paper workflow
+
+Start with [EMG paper workflow reconstruction](notebooks/paper_workflow_reconstruction.ipynb). Its cells load recordings, apply per-recording z-score, take 6,000-sample nonoverlapping windows at 2,000 Hz, calculate a documented subset of features, split independent groups, define the ANN directly with `Sequential()` and `model.add(...)`, train it and evaluate held-out rows. Run the notebook once with `CONDITION = "rest"` and again with `CONDITION = "work"`. The built-in synthetic recordings make the full sequence runnable without research data. Their metrics are software checks.
+
+For authorized recordings, set `USE_SYNTHETIC = False` and provide `inputs/recordings.csv`. Its columns are `recording_id, group_id, condition, Target, csv_path, sample_column`. Each referenced CSV supplies one EMG channel in the named sample column. `Target` is 0 for healthy and 1 for simulated Parkinsonian. Assign the same group ID to every recording from one independent source. The available historical four-condition CSV has no surviving group identifiers, so it cannot support this split as written.
+
+The paper states z-score preprocessing and 6,000-sample windows. The recovered `ann_20-12.ipynb` includes a 6,000-sample outer segmentation and inline feature calls but then uses 2,000-sample inner windows. The reconstructed notebook uses the paper's single 6,000-sample window. Its MAV, WL, ZC, VCF and kurtosis are adapted from `ANN model.ipynb` cell 6. SSC was corrected to count slope reversals. Rest MDF (0–45 Hz) was completed from a commented function in that cell. The paper's RMS baseline correction, frequency ratio and total-power frequency band remain unresolved, so those are absent from the runnable feature vector.
+
+The paper specifies one 99-neuron layer, four 64-neuron layers and four 32-neuron layers, while also calling that ten hidden layers. The listed widths make nine hidden layers. No surviving notebook contains that complete sequence. The reconstruction uses the listed widths and the 99 → 64 → 32 order visible in `ann_18-12.ipynb`. Its 100-epoch limit, batch size 50 and early stopping settings also come from that notebook. The synthetic example uses two epochs for speed. The paper gives an 80% training and 20% testing/validation description without a precise partition procedure. The notebook's group-based train/validation/test split is a later evaluation choice. This code does not claim to reproduce the paper's figures or results.
+
+## Original-style ANN notebooks
+
+- [ANN model](notebooks/ANN_model_original_style.ipynb) follows the deep nine-input network in `ANN model.ipynb`. The nine feature names, exact prepared table and behavior of the missing `feature_utils.py` could not be recovered. Its input cell requests an authorized prepared nine-feature CSV with a `Target` column.
+- [ann-rest_20-12](notebooks/ann_rest_20_12_original_style.ipynb) follows the separate three-layer ANN with L2 and dropout in `ann-rest_20-12.ipynb`. Its CSV is omitted. Provide an authorized copy with feature columns and the 0/1 label in the last column.
+
+Both notebooks keep data loading, feature preparation, splitting, model definition, training and evaluation in separate cells. They contain no saved output or private file path. The model settings come from the recovered notebooks. The S01 notebook replaces removed `predict_classes` and evaluates held-out test rows. The rest notebook fits MinMaxScaler after setting aside test and validation rows. Neither notebook can establish historical data lineage or prevent related windows crossing row splits.
+
+The [Python ANN workflow](src/emg_foundation/ann_workflow.py) is a **later, improved version**. It validates labels and can hold out groups for evaluation. The [feature module](src/emg_foundation/historical_features.py) separates visible historical formulas from corrected feature calculations. These Python files are adaptations and additions, and they are not the original notebook models.
 
 ## Run a synthetic example
 
@@ -13,6 +32,11 @@ python -m venv .venv
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 .venv\Scripts\python.exe examples/synthetic_ann.py
 ```
+
+To run either notebook, start Jupyter from this repository root after installing a notebook interface in the same environment. The data-loading cell states which authorized CSV is required.
+
+    .venv\Scripts\python.exe -m pip install jupyterlab
+    .venv\Scripts\python.exe -m jupyter lab
 
 On Linux or macOS substitute `.venv/bin/python` for the Windows interpreter path where compatible wheels are available.
 

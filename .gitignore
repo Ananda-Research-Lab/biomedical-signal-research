@@ -9,6 +9,7 @@ __pycache__/
 private/
 data/
 datasets/
+inputs/
 outputs/
 *.csv
 *.tsv
@@ -20,4 +21,7 @@ outputs/
 *.keras
 *.pkl
 *.ipynb
+!notebooks/ANN_model_original_style.ipynb
+!notebooks/ann_rest_20_12_original_style.ipynb
+!notebooks/paper_workflow_reconstruction.ipynb
 *.parquet

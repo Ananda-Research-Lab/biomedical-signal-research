@@ -44,7 +44,7 @@ def segment(samples, size, overlap=0, include_partial=False):
         raise ValueError("include_partial must be bool")
     windows = [x[i:i + size] for i in range(0, len(x) - size + 1, stride)]
     next_start = len(windows) * stride
-    if include_partial and next_start < len(x) and next_start + size > len(x):
+    if include_partial and (len(x) - size) % stride != 0:
         windows.append(x[next_start:])
     return tuple(windows)
 

@@ -1,4 +1,4 @@
-"""New post-publication EMG mathematics; no historical notebook code is reused."""
+"""Independent numerical helpers. Notebook adaptations live in separate modules."""
 from .core import (
     validate_signal, validate_fs, validate_window, segment, rms, zscore,
     subtract_reference_mean, fft_spectrum, welch_psd, select_band,

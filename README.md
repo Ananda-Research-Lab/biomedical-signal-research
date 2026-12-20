@@ -2,6 +2,17 @@
 
 Ananda Krishnan S. R. developed the original electromyography (EMG) features and dense neural network during research on tremor classification. The original-style ANN notebook now follows the strongest surviving ten-feature source from signal table through training and evaluation. A separate notebook reconstructs the paper-described workflow, and another preserves a distinct rest ANN variant. The separate Python workflow contains later corrections and independent numerical checks. No research data or trained weights are included.
 
+## ANN layer comparison
+
+| Source in this repository | Hidden Dense layers | Relationship to the paper |
+| --- | --- | --- |
+| Paper description | 99, 64 × 4, 32 × 4 | One architecture is described for the analysis; no separate rest architecture is specified. These widths total nine hidden layers although the text says ten. The input width is not specified there. |
+| [Paper-guided reconstruction](notebooks/paper_workflow_reconstruction.ipynb) | 99, 64 × 4, 32 × 4 | Matches the paper's **listed widths**, not a recovered final model. Its six work or seven rest features are a documented subset, and its group split is a later choice. |
+| [Original deep ANN path](notebooks/ANN_model_original_style.ipynb) and [later Python workflow](src/emg_foundation/ann_workflow.py) | 135, 126 × 2, 117, 108, 99, 81, 72, 64, 32, 16 | Eleven hidden layers copied or adapted from the surviving `ANN model.ipynb`; they do **not** match the paper's architecture description. The saved Figure 5(c) matrix appears in that source, but its generating run is unresolved. |
+| [Alternate ann-rest_20-12](notebooks/ann_rest_20_12_original_style.ipynb) | 99, 64, 32, with L2 and dropout | Three hidden Dense layers. This is a separate surviving experiment, **not** a rest-specific model specified by the paper. |
+
+Different feature sets were evaluated for work, rest, and rest with 0–45 Hz MDF. The paper does not state that different hidden-layer designs were used for those three cases. It does not resolve whether the same trained weights were reused.
+
 ## Original feature-to-ANN notebook
 
 Start with [ANN model — surviving feature-to-ANN path](notebooks/ANN_model_original_style.ipynb). It follows the ten-feature `ANN model.ipynb` variant with active 0–45 Hz MDF, then drops MNF to train the visible nine-input deep ANN. The source contains the saved Figure 5(c) matrix `[[7, 1], [0, 11]]`. Its missing `feature_utils.py`, out-of-order state and inconsistent saved training/validation counts prevent attributing that matrix to an unchanged run. The public notebook uses inline functions as an explicitly labelled substitution, clears saved outputs and reports a held-out test split separately. Supply an authorized nonclinical four-column normalized CSV under `inputs/`; it is not included.
@@ -19,7 +30,7 @@ The paper specifies one 99-neuron layer, four 64-neuron layers and four 32-neuro
 ## Original-style ANN notebooks
 
 - [ANN model](notebooks/ANN_model_original_style.ipynb) follows the ten-feature extraction and deep nine-input network in `ANN model.ipynb`. Its selected inputs are MAV, WL, ZC, SSC, MDF, FR, TP, VCF and kurtosis. The exact historical input snapshot and behavior of the missing `feature_utils.py` remain unknown.
-- [ann-rest_20-12](notebooks/ann_rest_20_12_original_style.ipynb) follows the separate three-layer ANN with L2 and dropout in `ann-rest_20-12.ipynb`. Its CSV is omitted. Provide an authorized copy with feature columns and the 0/1 label in the last column.
+- [ann-rest_20-12](notebooks/ann_rest_20_12_original_style.ipynb) is an alternate three-layer ANN with L2 and dropout from `ann-rest_20-12.ipynb`; it is not the rest architecture stated by the paper. Its CSV is omitted. Provide an authorized copy with feature columns and the 0/1 label in the last column.
 
 Both notebooks keep data loading, feature preparation, splitting, model definition, training and evaluation in separate cells. They contain no saved output or private file path. The model settings come from the recovered notebooks. The S01 notebook replaces removed `predict_classes`, retains validation evaluation and adds a clearly labelled held-out test calculation. Its historical FR equals normalized WL, SSC counts same-sign slopes, and TP omits the 2,000 Hz sampling rate; those formulas are preserved as historical code, not endorsed as corrected features. The separate rest notebook fits MinMaxScaler after setting aside test and validation rows. Neither notebook can establish historical data lineage or prevent related windows crossing row splits.
 
